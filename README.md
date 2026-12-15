@@ -20,6 +20,26 @@ pytest
 | `scheduler/resources.py` | BR-02 | `tests/test_resources.py` | Darren |
 | `scheduler/dispatcher.py` | BR-03, BR-04 | `tests/test_dispatcher.py` | Darren |
 | `scheduler/models.py` | shared data classes | used by all tests | shared |
+| `scheduler/validation.py` | V-01 to V-17, cycle detection | `tests/test_validation.py` | Ayan |
+| `scheduler/loader.py` | catalogue + outcome parsing | `tests/test_loader.py` | Ayan |
+| `scheduler/dag.py` | BR-01 | `tests/test_dag.py` | Ayan |
+| `scheduler/sla.py` | BR-08 | `tests/test_sla.py` | Ayan |
+| `scheduler/cli.py`, `__main__.py` | V-18, exit codes | `tests/test_cli.py` | Ayan |
+| edge cases | EC-02, EC-05, EC-08 | `tests/scenarios/` | Ayan |
 
 Pre-emption (BR-09, BR-10) and queue fairness (BR-11) join the dispatcher in Week 3.
-The command-line entry point arrives with the loader and engine modules.
+## Run the scheduler
+
+```
+python -m scheduler commands.txt
+```
+
+The command file holds `LOAD_CATALOGUE path`, `LOAD_OUTCOMES path`, `START_TIME HH:MM`,
+`RUN` and `SUMMARY`, one per line (`#` starts a comment). Exit codes: 0 completed,
+2 validation failed (nothing scheduled), 1 unexpected error. Without `RUN` the inputs
+are only validated. `RUN` needs `scheduler/engine.py`, which is expected to provide
+`SchedulerEngine(catalogue, outcomes, start)` with `run()` returning the timeline and
+`summary()` returning the summary, both with `render() -> str`.
+
+Loader choices: `dependencies` may be left out (no parents); a malformed outcome line or
+non-numeric attempt is reported as V-18; result words are case-insensitive.
