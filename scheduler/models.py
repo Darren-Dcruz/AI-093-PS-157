@@ -22,6 +22,24 @@ class JobState(Enum):
     DEFERRED_NEXT_DAY = "DEFERRED_NEXT_DAY"
 
 
+TERMINAL_STATES = frozenset(
+    {
+        JobState.SUCCESS,
+        JobState.FAILED_FINAL,
+        JobState.SKIPPED_UPSTREAM,
+        JobState.DEFERRED_NEXT_DAY,
+    }
+)
+
+
+class Outcome(Enum):
+    """How one attempt ends, as given by the outcome file."""
+
+    SUCCESS = "SUCCESS"
+    FAIL = "FAIL"
+    TIMEOUT = "TIMEOUT"
+
+
 class EventType(Enum):
     START = "START"
     FINISH = "FINISH"
@@ -58,6 +76,12 @@ class JobRun:
     ready_since: int | None = None
     started_at: int | None = None
     frozen_priority: int | None = None
+    retry_at: int | None = None
+    at_risk_raised: bool = False
+    missed_raised: bool = False
+
+    def is_terminal(self) -> bool:
+        return self.state in TERMINAL_STATES
 
 
 @dataclass(frozen=True)
