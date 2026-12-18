@@ -25,6 +25,9 @@ pytest
 | `scheduler/dag.py` | BR-01 | `tests/test_dag.py` | Ayan |
 | `scheduler/sla.py` | BR-08 | `tests/test_sla.py` | Ayan |
 | `scheduler/cli.py`, `__main__.py` | V-18, exit codes | `tests/test_cli.py` | Ayan |
+| `scheduler/clock.py`, `retry.py` | simulated time, BR-05, BR-06 | `tests/test_clock.py`, `tests/test_retry.py` | Ciena Sunil |
+| `scheduler/engine.py` | BR-07, BR-12, dependency-aware tick loop | `tests/test_engine.py`, `tests/scenarios/` | Ciena Sunil |
+| `scheduler/timeline.py`, `summary.py` | event and run rendering | `tests/test_timeline.py`, `tests/test_summary.py` | Ciena Sunil |
 | edge cases | EC-02, EC-05, EC-08 | `tests/scenarios/` | Ayan |
 
 Pre-emption (BR-09, BR-10) and queue fairness (BR-11) join the dispatcher in Week 3.
@@ -37,7 +40,7 @@ python -m scheduler commands.txt
 The command file holds `LOAD_CATALOGUE path`, `LOAD_OUTCOMES path`, `START_TIME HH:MM`,
 `RUN` and `SUMMARY`, one per line (`#` starts a comment). Exit codes: 0 completed,
 2 validation failed (nothing scheduled), 1 unexpected error. Without `RUN` the inputs
-are only validated. `RUN` needs `scheduler/engine.py`, which is expected to provide
+are only validated. `RUN` uses `scheduler/engine.py`, which provides
 `SchedulerEngine(catalogue, outcomes, start)` with `run()` returning the timeline and
 `summary()` returning the summary, both with `render() -> str`.
 
