@@ -1,12 +1,10 @@
-from scheduler.loader import Catalogue
+from scheduler.loader import Catalogue, OutcomeBook
 from scheduler.models import (
     Event,
     EventType,
-    Catalogue as ModelCatalogue,
     JobDefinition,
     JobRun,
     JobState,
-    OutcomeBook,
     Outcome,
     Pool,
 )
@@ -17,7 +15,7 @@ def job(job_id, *dependencies):
 
 
 def test_catalogue_orders_jobs_children_and_transitive_descendants():
-    catalogue = ModelCatalogue.from_jobs(
+    catalogue = Catalogue.from_jobs(
         [job("D", "B", "C"), job("C", "A"), job("B", "A"), job("A")]
     )
     assert list(catalogue.jobs) == ["A", "B", "C", "D"]
