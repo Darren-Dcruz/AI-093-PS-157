@@ -1,8 +1,6 @@
 """Six-phase deterministic dependency-aware job scheduler."""
 from __future__ import annotations
 
-from collections.abc import Iterable
-
 from scheduler.clock import CUTOFF_TICK, SimClock
 from scheduler.dag import initial_runs, skip_descendants, unblock
 from scheduler.dispatcher import Dispatcher
@@ -53,10 +51,9 @@ class SchedulerEngine:
                     self.dispatcher.dispatch(tick, self._ordered_runs(), self.tracker)
                 )
 
-            if self.sla_monitor is not None:
-                self.timeline.extend(
-                    self.sla_monitor.evaluate(tick, self._ordered_runs())
-                )
+            self.timeline.extend(
+                self.sla_monitor.evaluate(tick, self._ordered_runs())
+            )
 
             if not any(
                 run.state in (JobState.RUNNING, JobState.READY, JobState.RETRY_WAIT)
@@ -103,7 +100,7 @@ class SchedulerEngine:
                         EventType.RETRY_SCHEDULED,
                         run.job.id,
                         run.attempt,
-                        f"retry_at={SimClock.fmt(retry_at)}",
+                        f"backoff={retry_at - tick}m retry_at={SimClock.fmt(retry_at)}",
                     )
                 )
                 if retry_at >= CUTOFF_TICK:

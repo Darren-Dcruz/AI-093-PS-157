@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import csv
 import json
+import sys
 from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -71,6 +72,7 @@ class OutcomeBook:
         )
         if issue not in self.warnings:
             self.warnings.append(issue)
+            print(issue, file=sys.stderr)
         return Outcome.SUCCESS
 
 
